@@ -109,6 +109,15 @@ Data flow: `index.ts` → `crawlSiteAsync()` → `ConcurrentCrawler.crawlPage()`
 over `outgoing_links`, bounded by the limiter and page cap) →
 `writeJSONReport()`.
 
+Performance note: `extractPageData()` parses the page with a single
+JSDOM instance and queries that one document for the heading,
+paragraph, links, and images. (The course's lesson-by-lesson
+composition — calling the four individual helpers, each constructing
+its own JSDOM — costs ~55ms per parse in synchronous event-loop-blocking
+work; a single parse cuts the crawl time on the practice ecommerce
+site from ~23s to ~7s at concurrency 5. The helpers remain exported
+with their original behavior for the unit tests.)
+
 ## Credits
 
 Boot.dev guided project “Build a Web Scraper in TypeScript”.
